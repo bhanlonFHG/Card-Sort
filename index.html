@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elk Horn Ridge - Feature Priorities | FHG Builders</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1a1916;--ink2:#6b6860;--ink3:#a8a69f;--paper:#f7f5f0;--paper2:#eeebe4;--paper3:#e0dcd3;--gold:#b8965a;--r:6px;--tr:all .18s ease}
+body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;font-size:14px}
+.hdr{background:var(--ink);color:#f7f5f0;padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;position:sticky;top:0;z-index:100}
+.hdr-left{display:flex;flex-direction:column;gap:1px}
+.hdr-title{font-family:"Cormorant Garamond",serif;font-size:17px;font-weight:400;letter-spacing:.03em}
+.hdr-sub{font-size:11px;color:rgba(247,245,240,.5)}
+.hdr-btns{display:flex;gap:6px;flex-wrap:wrap}
+.hbtn{padding:.4rem .9rem;border-radius:var(--r);border:1px solid rgba(247,245,240,.25);background:transparent;color:rgba(247,245,240,.75);font-family:"DM Sans",sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:var(--tr);letter-spacing:.03em}
+.hbtn:hover{background:rgba(247,245,240,.12);color:#f7f5f0}
+.hbtn.active{background:#f7f5f0;color:var(--ink);border-color:#f7f5f0}
+.prog-bar{height:3px;background:rgba(0,0,0,.08)}
+.prog-fill{height:100%;background:var(--gold);transition:width .4s ease;width:0%}
+.body{max-width:960px;margin:0 auto;padding:1.25rem 1rem}
+.cat-nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1rem}
+.cat-btn{padding:4px 12px;border-radius:20px;border:0.5px solid var(--paper3);background:var(--paper2);color:var(--ink2);font-size:11px;font-family:"DM Sans",sans-serif;cursor:pointer;transition:var(--tr);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.cat-btn:hover{border-color:var(--ink);color:var(--ink)}
+.cat-btn.active{background:var(--ink);color:#f7f5f0;border-color:var(--ink)}
+.cat-btn.done{border-color:#9FE1CB;color:#0F6E56;background:#E1F5EE}
+.done-dot{width:6px;height:6px;border-radius:50%;background:#0F6E56;flex-shrink:0}
+.tier-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.tier-lbl{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;padding:5px 10px;border-radius:20px;text-align:center;margin-bottom:6px}
+.tl1{background:#E1F5EE;color:#085041}
+.tl2{background:#E6F1FB;color:#0C447C}
+.tl3{background:#FAEEDA;color:#633806}
+.tl4{background:#FCEBEB;color:#791F1F}
+.drop-zone{border:1.5px dashed var(--paper3);border-radius:var(--r);min-height:140px;padding:8px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s;background:white}
+.drop-zone.dz-over{border-color:#185FA5;background:#E6F1FB33}
+.sorted-card{background:var(--paper2);border:0.5px solid var(--paper3);border-radius:var(--r);padding:6px 8px;font-size:11px;font-weight:500;color:var(--ink);line-height:1.3;display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
+.sorted-card-remove{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:14px;line-height:1;padding:0 2px;flex-shrink:0;transition:var(--tr)}
+.sorted-card-remove:hover{color:#8b2020}
+.deck-hdr{font-size:11px;font-weight:500;color:var(--ink2);margin-bottom:.5rem;display:flex;align-items:center;justify-content:space-between}
+.deck-cards{display:flex;flex-wrap:wrap;gap:6px}
+.drag-card{background:white;border:0.5px solid var(--paper3);border-radius:var(--r);padding:7px 10px;font-size:12px;font-weight:500;color:var(--ink);cursor:grab;user-select:none;transition:border-color .15s,opacity .15s;line-height:1.3}
+.drag-card:hover{border-color:var(--gold)}
+.drag-card:active{cursor:grabbing}
+.drag-card.dragging{opacity:.25}
+.cat-footer{display:flex;align-items:center;justify-content:flex-end;margin-top:.75rem;gap:.5rem}
+.nbtn{padding:.45rem 1rem;border-radius:var(--r);border:0.5px solid var(--paper3);background:white;color:var(--ink);font-family:"DM Sans",sans-serif;font-size:12px;cursor:pointer;transition:var(--tr)}
+.nbtn:hover{border-color:var(--ink)}
+.res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.res-col{background:white;border:0.5px solid var(--paper3);border-radius:var(--r);padding:.85rem}
+.res-col-hdr{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;padding:4px 8px;border-radius:20px;margin-bottom:.75rem;display:inline-block}
+.res-cat-hdr{font-size:10px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-top:.6rem;margin-bottom:.25rem}
+.res-item{font-size:11px;color:var(--ink);padding:2px 0;border-bottom:0.5px solid var(--paper3);line-height:1.4}
+.res-item:last-child{border-bottom:none}
+.res-empty{font-size:11px;color:var(--ink3);padding:4px 0}
+.conflict-box{background:white;border:0.5px solid var(--paper3);border-radius:var(--r);padding:.85rem;margin-bottom:1rem}
+.conflict-hdr{font-size:11px;font-weight:500;color:var(--ink2);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.06em}
+.conflict-row{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--paper3);font-size:12px}
+.conflict-row:last-child{border-bottom:none}
+.conflict-msg{flex:1;color:var(--ink)}
+.cb{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+.cb1{background:#E1F5EE;color:#085041}.cb2{background:#E6F1FB;color:#0C447C}
+.cb3{background:#FAEEDA;color:#633806}.cb4{background:#FCEBEB;color:#791F1F}
+.copy-bar{background:white;border:0.5px solid var(--paper3);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.copy-bar-text strong{color:var(--ink);display:block;margin-bottom:2px;font-size:13px}
+.copy-bar-text span{font-size:12px;color:var(--ink2)}
+.copy-btn{background:var(--ink);color:#f7f5f0;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:500;padding:.6rem 1.4rem;border:none;border-radius:var(--r);cursor:pointer;transition:var(--tr);white-space:nowrap;flex-shrink:0}
+.copy-btn:hover{background:var(--gold)}
+.copy-btn.copied{background:#0F6E56}
+@media(max-width:700px){.tier-grid{grid-template-columns:repeat(2,1fr)}.res-grid{grid-template-columns:repeat(2,1fr)}.copy-bar{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-title">Elk Horn Ridge &mdash; 424 Elkhorn Ridge Trail, Fraser CO</div>
+    <div class="hdr-sub" id="hdr-sub">Sort features into priority tiers, one category at a time</div>
+  </div>
+  <div class="hdr-btns">
+    <button class="hbtn active" onclick="showView('sort')" id="tab-sort">Sort cards</button>
+    <button class="hbtn" onclick="showView('results')" id="tab-results">Results</button>
+    <button class="hbtn" onclick="resetAll()">Reset</button>
+  </div>
+</div>
+<div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+
+<!-- SORT -->
+<div id="view-sort" class="body">
+  <div class="cat-nav" id="cat-nav"></div>
+  <div id="cat-panel"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="view-results" class="body" style="display:none">
+  <div class="copy-bar">
+    <div class="copy-bar-text">
+      <strong>Share results with your architect</strong>
+      <span>Copy a plain-text summary to your clipboard, then paste into an email.</span>
+    </div>
+    <button class="copy-btn" id="copy-btn" onclick="copyResults()">Copy results to clipboard</button>
+  </div>
+  <div id="conflict-section" style="display:none">
+    <div class="conflict-box">
+      <div class="conflict-hdr">Conflicts to discuss</div>
+      <div id="conflict-list"></div>
+    </div>
+  </div>
+  <div class="res-grid" id="res-grid"></div>
+  <div style="display:flex;gap:8px;padding-bottom:2rem">
+    <button class="nbtn" onclick="showView('sort')">Back to sorting</button>
+  </div>
+</div>
+
+<script>
+var CATS = [{"key": "Entry", "label": "Entry & Circulation", "cards": [{"id": 1, "label": "Covered front entry"}, {"id": 2, "label": "Formal foyer"}, {"id": 3, "label": "Mudroom with built-in storage"}, {"id": 4, "label": "Built-in bench and cubbies"}, {"id": 5, "label": "Dog wash / pet station"}, {"id": 6, "label": "Coat closet at entry"}, {"id": 7, "label": "Secondary service entry"}, {"id": 8, "label": "Open / floating staircase"}, {"id": 9, "label": "Traditional staircase"}, {"id": 10, "label": "Two-story volume at stair"}]}, {"key": "Living", "label": "Living Spaces", "cards": [{"id": 11, "label": "Great room - open plan"}, {"id": 12, "label": "Separate formal living room"}, {"id": 13, "label": "Separate formal dining room"}, {"id": 14, "label": "Breakfast nook"}, {"id": 15, "label": "Fireplace - living room (gas)"}, {"id": 16, "label": "Fireplace - living room (wood)"}, {"id": 17, "label": "Fireplace - primary bedroom"}, {"id": 18, "label": "Fireplace - outdoor"}, {"id": 19, "label": "Vaulted / cathedral ceiling"}, {"id": 20, "label": "Exposed timber / beam ceiling"}, {"id": 21, "label": "Built-in bookshelves in living"}, {"id": 22, "label": "Wet bar in main living"}, {"id": 23, "label": "Wine room / wine cellar"}]}, {"key": "Kitchen", "label": "Kitchen", "cards": [{"id": 24, "label": "Open kitchen - integrated"}, {"id": 25, "label": "Kitchen island with seating"}, {"id": 26, "label": "Butler pantry"}, {"id": 27, "label": "Walk-in pantry"}, {"id": 28, "label": "Coffee / beverage station"}, {"id": 29, "label": "Double ovens"}, {"id": 30, "label": "Six-burner range or larger"}, {"id": 31, "label": "Commercial-grade appliances"}, {"id": 32, "label": "Pot filler over range"}, {"id": 33, "label": "Dedicated prep sink"}, {"id": 34, "label": "Built-in refrigerator"}, {"id": 35, "label": "Appliance garage"}, {"id": 36, "label": "Kitchen desk / command center"}]}, {"key": "PrimarySuite", "label": "Primary Suite", "cards": [{"id": 37, "label": "Main-floor primary bedroom"}, {"id": 38, "label": "Upper-floor primary bedroom"}, {"id": 39, "label": "Walk-in closet - single large"}, {"id": 40, "label": "Walk-in closet - his and hers"}, {"id": 41, "label": "Built-in closet system"}, {"id": 42, "label": "Sitting area in primary"}, {"id": 43, "label": "Private balcony off primary"}, {"id": 44, "label": "Direct outdoor access from primary"}]}, {"key": "PrimaryBath", "label": "Primary Bath", "cards": [{"id": 45, "label": "Freestanding soaking tub"}, {"id": 46, "label": "Walk-in shower - large curbless"}, {"id": 47, "label": "Dual vanities"}, {"id": 48, "label": "Heated tile floors"}, {"id": 49, "label": "Steam shower"}, {"id": 50, "label": "Private water closet"}, {"id": 51, "label": "Towel warmer"}, {"id": 52, "label": "Built-in linen storage"}, {"id": 53, "label": "Makeup vanity area"}]}, {"key": "Bedrooms", "label": "Bedrooms", "cards": [{"id": 54, "label": "2 secondary bedrooms"}, {"id": 55, "label": "3 secondary bedrooms"}, {"id": 56, "label": "4 secondary bedrooms"}, {"id": 57, "label": "Bedrooms separate from primary level"}, {"id": 58, "label": "Each bedroom - en-suite bath"}, {"id": 59, "label": "Jack-and-Jill bathroom"}, {"id": 60, "label": "Walk-in closet each bedroom"}, {"id": 61, "label": "Guest suite with private bath"}, {"id": 62, "label": "Bunk room / kids room"}]}, {"key": "Bathrooms", "label": "Bathrooms", "cards": [{"id": 63, "label": "Powder room on main floor"}, {"id": 64, "label": "Full bath on main floor"}, {"id": 65, "label": "Full bath on lower level"}, {"id": 66, "label": "Curbless shower in guest bath"}, {"id": 67, "label": "Heated floors in all bathrooms"}, {"id": 68, "label": "Built-in niches in all showers"}]}, {"key": "Office", "label": "Office & Work", "cards": [{"id": 69, "label": "Home office - single user"}, {"id": 70, "label": "Home office - dual user"}, {"id": 71, "label": "Built-in desk and cabinetry"}, {"id": 72, "label": "Separate office entrance"}, {"id": 73, "label": "Flex room / study"}, {"id": 74, "label": "Craft room / hobby room"}, {"id": 75, "label": "Built-in bookshelves in office"}]}, {"key": "Lower", "label": "Lower Level", "cards": [{"id": 76, "label": "Recreation / game room"}, {"id": 77, "label": "Home theater / media room"}, {"id": 78, "label": "Wet bar - lower level"}, {"id": 79, "label": "Full kitchen - lower level"}, {"id": 80, "label": "Exercise / gym room"}, {"id": 81, "label": "Yoga / stretching room"}, {"id": 82, "label": "Sauna"}, {"id": 83, "label": "Guest bedrooms - lower level"}, {"id": 84, "label": "Large unfinished storage room"}, {"id": 85, "label": "Walk-out basement to grade"}]}, {"key": "Outdoor", "label": "Outdoor Living", "cards": [{"id": 86, "label": "Covered back deck / porch"}, {"id": 87, "label": "Uncovered deck / patio"}, {"id": 88, "label": "Outdoor fireplace"}, {"id": 89, "label": "Outdoor fire pit"}, {"id": 90, "label": "Built-in outdoor kitchen / grill"}, {"id": 91, "label": "Hot tub / spa rough-in"}, {"id": 92, "label": "Swimming pool provision"}, {"id": 93, "label": "Screened porch"}, {"id": 94, "label": "Multiple outdoor zones"}, {"id": 95, "label": "Front porch / sitting porch"}, {"id": 96, "label": "Grill deck adjacent to kitchen"}]}, {"key": "Garage", "label": "Garage & Utility", "cards": [{"id": 97, "label": "2-car attached garage"}, {"id": 98, "label": "3-car attached garage"}, {"id": 99, "label": "Tandem garage bay"}, {"id": 100, "label": "Garage workshop area"}, {"id": 101, "label": "EV charging outlet"}, {"id": 102, "label": "Heated garage"}, {"id": 103, "label": "Dedicated laundry room"}, {"id": 104, "label": "Laundry near primary suite"}, {"id": 105, "label": "Laundry near secondary bedrooms"}, {"id": 106, "label": "Utility sink - garage or mudroom"}, {"id": 107, "label": "Whole-home generator"}]}, {"key": "Tech", "label": "Technology & Systems", "cards": [{"id": 108, "label": "Whole-home audio"}, {"id": 109, "label": "Whole-home automation"}, {"id": 110, "label": "Security system with cameras"}, {"id": 111, "label": "Structured wiring closet"}, {"id": 112, "label": "Radiant floor heat - main level"}, {"id": 113, "label": "Radiant floor heat - lower level"}, {"id": 114, "label": "In-floor heat - bathrooms only"}, {"id": 115, "label": "High-efficiency zoned HVAC"}, {"id": 116, "label": "ERV / HRV fresh air system"}, {"id": 117, "label": "Humidification system"}]}, {"key": "Storage", "label": "Storage", "cards": [{"id": 118, "label": "Large walk-in pantry"}, {"id": 119, "label": "Dedicated storage room"}, {"id": 120, "label": "Under-stair storage"}, {"id": 121, "label": "Ski / gear locker at entry"}, {"id": 122, "label": "Boot dryer built-in"}, {"id": 123, "label": "Sports equipment storage"}, {"id": 124, "label": "Linen closet each level"}]}, {"key": "Mountain", "label": "Mountain & Site", "cards": [{"id": 125, "label": "Heated driveway"}, {"id": 126, "label": "Heated walkways / entry path"}, {"id": 127, "label": "Defensible space landscaping"}, {"id": 128, "label": "Generator pad with hookup"}, {"id": 129, "label": "Buried propane tank"}, {"id": 130, "label": "Views from main living areas"}, {"id": 131, "label": "Views from primary bedroom"}, {"id": 132, "label": "Passive solar orientation"}, {"id": 133, "label": "Dark-sky exterior lighting"}]}, {"key": "Arch", "label": "Architectural Character", "cards": [{"id": 134, "label": "Rectilinear / clean-lined design"}, {"id": 135, "label": "Exposed heavy timber structure"}, {"id": 136, "label": "Stone exterior - full or partial"}, {"id": 137, "label": "Board and batten siding"}, {"id": 138, "label": "Metal roofing"}, {"id": 139, "label": "Large format windows / window walls"}, {"id": 140, "label": "Clerestory windows"}, {"id": 141, "label": "Skylights"}, {"id": 142, "label": "Vaulted ceilings throughout"}, {"id": 143, "label": "Tongue and groove ceiling detail"}, {"id": 144, "label": "Shiplap or wood accent walls"}, {"id": 145, "label": "Built-ins throughout"}]}];
+var CONFLICTS = [{"ids": [11, 12], "msg": "Open great room vs. separate formal living"}, {"ids": [11, 13], "msg": "Open great room vs. formal dining room"}, {"ids": [37, 38], "msg": "Main-floor vs. upper-floor primary bedroom"}, {"ids": [39, 40], "msg": "Single large closet vs. his-and-hers closets"}, {"ids": [15, 16], "msg": "Gas vs. wood-burning living room fireplace"}, {"ids": [8, 9], "msg": "Floating vs. traditional staircase"}, {"ids": [97, 98], "msg": "2-car vs. 3-car garage"}, {"ids": [104, 105], "msg": "Laundry near primary vs. near secondary bedrooms"}, {"ids": [54, 55], "msg": "2 vs. 3 secondary bedrooms"}, {"ids": [55, 56], "msg": "3 vs. 4 secondary bedrooms"}, {"ids": [58, 59], "msg": "En-suite each bedroom vs. Jack-and-Jill bath"}, {"ids": [69, 70], "msg": "Single-user vs. dual-user home office"}, {"ids": [112, 114], "msg": "Full radiant heat vs. bathrooms-only radiant"}, {"ids": [130, 131], "msg": "Views priority: main living vs. primary bedroom"}];
+var TIERS = [{"k": 1, "lbl": "Must have", "lc": "tl1"}, {"k": 2, "lbl": "Important", "lc": "tl2"}, {"k": 3, "lbl": "Nice to have", "lc": "tl3"}, {"k": 4, "lbl": "Not important", "lc": "tl4"}];
+
+var state = {};
+var currentCat = 0;
+var dragging = null;
+var totalCards = 145;
+
+function allCards() {
+  var a = [];
+  CATS.forEach(function(c) { c.cards.forEach(function(x) { a.push({id: x.id, cat: c.label, label: x.label}); }); });
+  return a;
+}
+function totalSorted() { return allCards().filter(function(c) { return state[c.id]; }).length; }
+function catDone(i) { return CATS[i].cards.every(function(c) { return state[c.id]; }); }
+
+function updateProgress() {
+  var pct = Math.round(totalSorted() / totalCards * 100);
+  document.getElementById("prog-fill").style.width = pct + "%";
+  document.getElementById("hdr-sub").textContent = totalSorted() + " of " + totalCards + " cards sorted";
+}
+
+function buildNav() {
+  var nav = document.getElementById("cat-nav");
+  nav.innerHTML = "";
+  CATS.forEach(function(cat, i) {
+    var btn = document.createElement("button");
+    var done = catDone(i);
+    btn.className = "cat-btn" + (i === currentCat ? " active" : (done ? " done" : ""));
+    if (done && i !== currentCat) {
+      btn.innerHTML = cat.label + "<span class=\"done-dot\"></span>";
+    } else {
+      btn.textContent = cat.label;
+    }
+    btn.onclick = (function(idx) { return function() { currentCat = idx; buildNav(); renderCat(); }; })(i);
+    nav.appendChild(btn);
+  });
+}
+
+function renderCat() {
+  var cat = CATS[currentCat];
+  var panel = document.getElementById("cat-panel");
+  panel.innerHTML = "";
+  var wrap = document.createElement("div");
+
+  // Tier columns
+  var tierGrid = document.createElement("div");
+  tierGrid.className = "tier-grid";
+  TIERS.forEach(function(tier) {
+    var col = document.createElement("div");
+    var lbl = document.createElement("div");
+    lbl.className = "tier-lbl " + tier.lc;
+    lbl.textContent = tier.lbl;
+    col.appendChild(lbl);
+
+    var zone = document.createElement("div");
+    zone.className = "drop-zone";
+    zone.addEventListener("dragover", function(e) {
+      e.preventDefault(); e.stopPropagation();
+      zone.classList.add("dz-over");
+    });
+    zone.addEventListener("dragleave", function(e) {
+      if (!zone.contains(e.relatedTarget)) zone.classList.remove("dz-over");
+    });
+    zone.addEventListener("drop", function(e) {
+      e.preventDefault(); e.stopPropagation();
+      zone.classList.remove("dz-over");
+      if (dragging !== null) {
+        state[dragging] = tier.k;
+        dragging = null;
+        renderCat(); buildNav(); updateProgress();
+      }
+    });
+    cat.cards.forEach(function(card) {
+      if (state[card.id] === tier.k) zone.appendChild(makeSortedCard(card));
+    });
+    col.appendChild(zone);
+    tierGrid.appendChild(col);
+  });
+  wrap.appendChild(tierGrid);
+
+  // Unsorted deck
+  var unsorted = cat.cards.filter(function(c) { return !state[c.id]; });
+  var deckWrap = document.createElement("div");
+  deckWrap.style.marginTop = ".75rem";
+  var deckHdr = document.createElement("div");
+  deckHdr.className = "deck-hdr";
+  deckHdr.innerHTML = "<span>Unsorted &mdash; drag into a tier above</span><span style=\"color:var(--ink3)\">" + unsorted.length + " remaining</span>";
+  deckWrap.appendChild(deckHdr);
+  if (unsorted.length) {
+    var deckCards = document.createElement("div");
+    deckCards.className = "deck-cards";
+    unsorted.forEach(function(card) { deckCards.appendChild(makeDragCard(card)); });
+    deckWrap.appendChild(deckCards);
+  } else {
+    var msg = document.createElement("div");
+    msg.style.cssText = "font-size:12px;color:#0F6E56;padding:6px 10px;background:#E1F5EE;border-radius:var(--r);display:inline-block";
+    msg.textContent = "All " + cat.cards.length + " cards sorted";
+    deckWrap.appendChild(msg);
+  }
+  wrap.appendChild(deckWrap);
+
+  // Prev / Next
+  var footer = document.createElement("div");
+  footer.className = "cat-footer";
+  if (currentCat > 0) {
+    var prev = document.createElement("button");
+    prev.className = "nbtn";
+    prev.innerHTML = "&larr; " + CATS[currentCat - 1].label;
+    prev.onclick = function() { currentCat--; buildNav(); renderCat(); window.scrollTo(0,0); };
+    footer.appendChild(prev);
+  }
+  if (currentCat < CATS.length - 1) {
+    var next = document.createElement("button");
+    next.className = "nbtn";
+    next.innerHTML = CATS[currentCat + 1].label + " &rarr;";
+    next.onclick = function() { currentCat++; buildNav(); renderCat(); window.scrollTo(0,0); };
+    footer.appendChild(next);
+  }
+  wrap.appendChild(footer);
+  panel.appendChild(wrap);
+}
+
+function makeSortedCard(card) {
+  var el = document.createElement("div");
+  el.className = "sorted-card";
+  var lbl = document.createElement("span");
+  lbl.textContent = card.label;
+  var rem = document.createElement("button");
+  rem.className = "sorted-card-remove";
+  rem.title = "Move back to unsorted";
+  rem.textContent = "x";
+  rem.onclick = function(e) {
+    e.stopPropagation();
+    delete state[card.id];
+    renderCat(); buildNav(); updateProgress();
+  };
+  el.appendChild(lbl);
+  el.appendChild(rem);
+  return el;
+}
+
+function makeDragCard(card) {
+  var el = document.createElement("div");
+  el.className = "drag-card";
+  el.textContent = card.label;
+  el.draggable = true;
+  el.addEventListener("dragstart", function(e) {
+    dragging = card.id;
+    el.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(card.id));
+  });
+  el.addEventListener("dragend", function() {
+    el.classList.remove("dragging");
+    dragging = null;
+  });
+  return el;
+}
+
+function showView(v) {
+  document.getElementById("view-sort").style.display = v === "sort" ? "block" : "none";
+  document.getElementById("view-results").style.display = v === "results" ? "block" : "none";
+  document.getElementById("tab-sort").classList.toggle("active", v === "sort");
+  document.getElementById("tab-results").classList.toggle("active", v === "results");
+  if (v === "results") renderResults();
+}
+
+function renderResults() {
+  var grid = document.getElementById("res-grid");
+  grid.innerHTML = "";
+  TIERS.forEach(function(tier) {
+    var col = document.createElement("div");
+    col.className = "res-col";
+    var hdr = document.createElement("div");
+    hdr.className = "res-col-hdr " + tier.lc;
+    hdr.textContent = tier.lbl;
+    col.appendChild(hdr);
+    var hasAny = false;
+    CATS.forEach(function(cat) {
+      var items = cat.cards.filter(function(c) { return state[c.id] === tier.k; });
+      if (!items.length) return;
+      hasAny = true;
+      var ch = document.createElement("div");
+      ch.className = "res-cat-hdr";
+      ch.textContent = cat.label;
+      col.appendChild(ch);
+      items.forEach(function(c) {
+        var item = document.createElement("div");
+        item.className = "res-item";
+        item.textContent = c.label;
+        col.appendChild(item);
+      });
+    });
+    if (!hasAny) {
+      var empty = document.createElement("div");
+      empty.className = "res-empty";
+      empty.textContent = "None sorted here yet";
+      col.appendChild(empty);
+    }
+    grid.appendChild(col);
+  });
+
+  // Conflicts
+  var found = CONFLICTS.filter(function(c) {
+    return c.ids.every(function(id) { return state[id]; }) &&
+      state[c.ids[0]] !== state[c.ids[1]] &&
+      (state[c.ids[0]] <= 2 || state[c.ids[1]] <= 2);
+  });
+  var cs = document.getElementById("conflict-section");
+  var cl = document.getElementById("conflict-list");
+  if (!found.length) { cs.style.display = "none"; return; }
+  cs.style.display = "block";
+  cl.innerHTML = "";
+  found.forEach(function(c) {
+    var row = document.createElement("div");
+    row.className = "conflict-row";
+    var cards = c.ids.map(function(id) {
+      var card = allCards().find(function(x) { return x.id === id; });
+      var t = state[id];
+      return "<span class=\"cb cb" + t + "\">" + card.label + "</span>";
+    });
+    row.innerHTML = "<span class=\"conflict-msg\">" + c.msg + "</span>" +
+      cards.join("<span style=\"color:var(--ink3);font-size:11px;padding:0 3px\">vs</span>");
+    cl.appendChild(row);
+  });
+}
+
+function buildSummaryText() {
+  var lines = [
+    "FEATURE PRIORITIES",
+    "Elk Horn Ridge -- 424 Elkhorn Ridge Trail, Fraser CO",
+    "Date: " + (new Date().toLocaleDateString()),
+    "Sorted: " + totalSorted() + " of " + totalCards + " cards",
+    "========================================",
+    ""
+  ];
+  TIERS.forEach(function(tier) {
+    var total = allCards().filter(function(c) { return state[c.id] === tier.k; }).length;
+    lines.push(tier.lbl.toUpperCase() + " (" + total + " items)");
+    lines.push("----------------------------------------");
+    CATS.forEach(function(cat) {
+      var items = cat.cards.filter(function(c) { return state[c.id] === tier.k; });
+      if (!items.length) return;
+      lines.push(cat.label + ":");
+      items.forEach(function(c) { lines.push("  - " + c.label); });
+    });
+    lines.push("");
+  });
+  var unsorted = allCards().filter(function(c) { return !state[c.id]; }).length;
+  if (unsorted > 0) lines.push("NOT YET SORTED: " + unsorted + " cards remaining");
+  return lines.join("\n");
+}
+
+function copyResults() {
+  var text = buildSummaryText();
+  var btn = document.getElementById("copy-btn");
+  function onSuccess() {
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(function() {
+      btn.textContent = "Copy results to clipboard";
+      btn.classList.remove("copied");
+    }, 2500);
+  }
+  navigator.clipboard.writeText(text).then(onSuccess).catch(function() {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    onSuccess();
+  });
+}
+
+function resetAll() {
+  if (confirm("Reset all sorted cards?")) {
+    state = {};
+    currentCat = 0;
+    buildNav();
+    renderCat();
+    updateProgress();
+  }
+}
+
+buildNav();
+renderCat();
+updateProgress();
+
+</script>
+</body>
+</html>
